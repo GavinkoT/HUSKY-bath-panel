@@ -1,0 +1,63 @@
+# HUSKY-bath-panel  V2.0.1
+# Guition ESP32-S3-4848S040 浴室暖風機面板 (ESPHome + LVGL), 透過 SPI 匯流排直接控制主機, 並整合 Home Assistant。
+#
+# 這個主檔只放「設定值」和套件清單; 功能分在 packages/:
+#   01_hardware       硬體 (螢幕 / 觸控 / 背光 / PSRAM)
+#   02_logic          核心邏輯 (狀態機、設定儲存、計時、更新總排程)
+#   03_ui_home        首頁畫面 + UI 共用資源
+#   04_ui_settings    設定頁 (計時器 / 螢幕 / 資訊 / 確認)
+#   05_standby        待機頁 (貓咪 / 時間 / 天氣)、休眠
+#   06_homeassistant  Home Assistant 實體
+#   07_network        Wi-Fi / API / 韌體更新 (運轉中禁止更新) / 時間
+#   08_bus            匯流排輸出 (GPIO1 MOSI、GPIO2 CLK、GPIO40 DET)
+#   09_bluetooth_proxy 藍牙代理 (小米 BLE Mesh / MiBeacon 轉 Home Assistant)
+#   10_screenshot     螢幕擷取 (瀏覽器開 http://husky-bath-panel.local:8080/)
+
+substitutions:
+  name: husky-bath-panel               # 設備名稱 (主機名稱, 只能小寫英數與 -)
+  friendly_name: HUSKY 浴室暖風機
+  project_title: HUSKY-bath-panel
+  version: "2.0.1"
+  ap_ssid: HUSKY-bath-panel            # 連不上 Wi-Fi 時的熱點名稱
+  timezone: Asia/Taipei
+  # 待機畫面的天氣座標 (北緯, 東經): 桃園 / 龜山
+  weather_lat: "25.051"
+  weather_lon: "121.382"
+  # 匯流排 (ESP 當面板, 送畫面給主機)
+  bus_output: "true"                   # false = 完全不輸出、DET 保持 LOW
+  bus_mosi_pin: "1"                    # 資料
+  bus_clk_pin: "2"                     # 時脈
+  bus_det_pin: "40"                    # 面板偵測: 設備無作動後放開, 下次啟動才重新拉 HIGH
+  bus_det_release_s: "60"              # 無作動幾秒後放開 DET (含 24HR 等待); 運轉中不放開
+  bus_cool_word: "6"                   # 熱源停止後的冷卻字
+  bus_direct_heat_switch: "true"       # 熱源之間 (沐浴前 / 沐浴中 / 乾燥) 直接切換、不冷卻
+  # 藍牙代理 (09_bluetooth_proxy): 預設被動模式 (只收感測器廣播, 對螢幕 / Wi-Fi 影響最小)。
+  # 控制 Mesh 設備才需要主動模式: ble_scan_active / ble_proxy_active 設 true, interval / window 設 1100ms
+  ble_scan_active: "false"
+  ble_proxy_active: "false"
+  ble_scan_interval: 320ms
+  ble_scan_window: 120ms
+  # 螢幕擷取 (10_screenshot): 連接埠與登入使用者 (密碼 = ota_password)
+  screenshot_port: "8080"
+  screenshot_user: husky
+  # 韌體更新密碼 (來自 secrets.yaml 的 ota_password; 不可含 " 或 \) — 運轉中用來輪替密碼以鎖定更新
+  ota_password_plain: !secret ota_password   # (若編譯時 substitutions 不接受 !secret, 直接在這裡寫密碼字串)
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  project:
+    name: husky.bath-panel
+    version: ${version}
+
+packages:
+  hardware: !include packages/01_hardware.yaml
+  logic: !include packages/02_logic.yaml
+  ui_home: !include packages/03_ui_home.yaml
+  ui_settings: !include packages/04_ui_settings.yaml
+  standby: !include packages/05_standby.yaml
+  homeassistant: !include packages/06_homeassistant.yaml
+  network: !include packages/07_network.yaml
+  bus: !include packages/08_bus.yaml
+  ble: !include packages/09_bluetooth_proxy.yaml     # 不需要藍牙代理時, 註解掉這一行
+  screenshot: !include packages/10_screenshot.yaml   # 不需要螢幕擷取時, 註解掉這一行

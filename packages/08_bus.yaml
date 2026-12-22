@@ -1,0 +1,29 @@
+# 08_bus — 匯流排輸出: ESP 當「面板」, 用 SPI 風格兩線匯流排送畫面給主機 (logic/gh566_out.h)
+# 腳位 (substitutions): bus_mosi_pin = GPIO1 (資料)、bus_clk_pin = GPIO2 (時脈)、bus_det_pin = GPIO40 (面板偵測)
+# DET: 開機先 LOW -> 螢幕 / Wi-Fi 初始化後等 500 ms -> HIGH。設備無作動 bus_det_release_s 秒 (預設 60, 含 24HR 等待) 後放開 (LOW),
+# 下次啟動才重新拉 HIGH; 運轉中不放開。
+
+esphome:
+  on_boot:
+    - priority: 800
+      then:
+        - lambda: 'gh566_out::early_init(${bus_det_pin});'          # DET 拉 LOW: 主機判定「沒有面板」
+    - priority: -120
+      then:
+        - delay: 500ms                                                # 螢幕 / Wi-Fi 初始化完成後再等 500 ms, 才讓主機看到面板
+        - lambda: 'gh566_out::start(${bus_mosi_pin}, ${bus_clk_pin}, ${bus_det_pin}, ${bus_output}, ${bus_cool_word}, ${bus_direct_heat_switch}, ${bus_det_release_s});'
+
+text_sensor:
+  - platform: template
+    id: t_bus
+    name: "Bus Output 匯流排輸出"
+    icon: mdi:serial-port
+    entity_category: diagnostic
+
+script:
+  - id: refresh_bus                  # 面板狀態 -> 目標 -> 主機畫面; 診斷文字回報
+    then:
+      - lambda: |-
+          hc_bus_update();
+          const std::string bus = gh566_out::out_text() + " (" + gh566_out::out_hex_text() + ")";
+          if (!id(t_bus).has_state() || id(t_bus).state != bus) id(t_bus).publish_state(bus);

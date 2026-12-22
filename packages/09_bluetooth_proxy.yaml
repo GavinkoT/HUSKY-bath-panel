@@ -1,0 +1,42 @@
+# 09_bluetooth_proxy — ESPHome 藍牙代理
+# 用途: 面板附近的電池型藍牙感測器 (溫濕度 / 門窗 / 人體等 MiBeacon 廣播) 訊號傳不到網關或 HA 時, 由面板「聽到」後轉給 Home Assistant。
+# 預設是被動模式: 只收廣播、不建立連線、掃描佔空比低, 對螢幕 / Wi-Fi 影響最小, 適合只要讀感測器的情況。
+# 需要控制 Mesh 燈 / 開關 / 插座 (elvin-li/esphome-xiaomi-mesh) 時, 改成主動模式: ble_scan_active / ble_proxy_active 設 true, 掃描參數調高。
+# 參數都在主檔 substitutions; 想停用藍牙代理: 在主檔把 ble: 那一行註解掉。
+#
+# 注意: 藍牙與 Wi-Fi 共用天線, 掃描佔空比越高越容易影響 Wi-Fi 與 RGB 螢幕 (PSRAM 頻寬)。
+# 若螢幕出現抖動, 先把 ble_scan_window 調小, 仍不行再停用本套件。
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: ${ble_scan_active}
+    interval: ${ble_scan_interval}
+    window: ${ble_scan_window}
+
+bluetooth_proxy:
+  active: ${ble_proxy_active}
+
+wifi:
+  power_save_mode: none              # 藍牙代理建議關閉 Wi-Fi 省電模式, 連線較穩定
+
+# ---- 可選: 0x2B ADV-Bearer 主動直發 ----
+# 全屋沒有任何「常電」小米 Mesh 節點 (只有電池 / 單火設備) 時才需要; 有常電 Mesh 燈 / 開關 / 插座時不需要。
+# 要使用時, 取消下列註解:
+#
+# external_components:
+#   - source: github://elvin-li/esphome-xiaomi-mesh@main
+#     path: esphome/components
+#     components: [xiaomi_mesh_adv]
+#
+# xiaomi_mesh_adv:
+#   id: xiaomi_mesh_adv_tx
+#   tx_duration_ms: 80
+#
+# api:
+#   services:
+#     - service: send_mesh_pdu
+#       variables:
+#         pdu_hex: string
+#       then:
+#         - lambda: |-
+#             id(xiaomi_mesh_adv_tx).send_mesh_pdu_hex(pdu_hex);

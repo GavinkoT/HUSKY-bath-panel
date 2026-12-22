@@ -1,0 +1,25 @@
+# 10_screenshot — 螢幕擷取: 用瀏覽器看面板目前的畫面 (logic/screenshot.h)
+#   http://${name}.local:${screenshot_port}/                預覽頁 (可重新擷取 / 每 5 秒自動更新)
+#   http://${name}.local:${screenshot_port}/screenshot.bmp  目前螢幕的 BMP 圖片
+# 需要登入: 使用者 ${screenshot_user}, 密碼 = secrets.yaml 的 ota_password。
+# 使用 ESP-IDF 的 esp_http_server, 另開連接埠 (預設 8080), 不影響 ESPHome 原有網頁 / 熱點頁; 依賴 07_network 的 captive_portal (它會帶入網頁伺服器元件)。
+# 擷取用 LVGL 的 lv_snapshot_take(), 需要 LV_USE_SNAPSHOT: 下面的 sdkconfig 選項要求啟用; 若 ESPHome 的 LVGL 沒有採用這個選項,
+# 網頁會顯示「未啟用截圖功能」(其他功能不受影響)。不要這個功能: 在主檔把 screenshot: 那一行註解掉。
+
+esp32:
+  framework:
+    sdkconfig_options:
+      CONFIG_LV_USE_SNAPSHOT: "y"
+
+esphome:
+  includes:
+    - logic/screenshot.h
+
+wifi:
+  on_connect:                        # Wi-Fi 連上後啟動 (重複連線只啟動一次)
+    - lambda: 'screenshot::start(${screenshot_port}, "${screenshot_user}", "${ota_password_plain}");'
+
+interval:
+  - interval: 100ms                  # 在主迴圈處理擷取要求 (LVGL 只能在主迴圈操作)
+    then:
+      - lambda: 'screenshot::poll();'

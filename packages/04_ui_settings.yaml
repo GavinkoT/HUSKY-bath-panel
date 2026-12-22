@@ -1,0 +1,2933 @@
+# 自動產生 (tools/gen_packages.py) — 請修改 tools/ui_builders.py 或 tools/gen_packages.py 後重新產生, 不要直接改這個檔。
+# 04_ui_settings — 設定頁: 計時器 3 頁 (含 24HR / 暖房智能、濾網)、螢幕 (亮度 / 休眠 / 待機)、資訊、確認對話框
+# 設定改的是「工作副本」, 按「儲存」才生效並存入 flash; 「返回」放棄。
+
+image:
+  - platform: file
+    file: assets/img_tab_clock.png
+    id: img_tab_clock
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_tab_monitor.png
+    id: img_tab_monitor
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_tab_info.png
+    id: img_tab_info
+    type: RGB565
+    transparency: alpha_channel
+
+globals:
+  - id: conf_action
+    type: int
+    initial_value: '0'
+  - id: conf_ret                     # 確認頁取消後要回到的頁面 (0..4)
+    type: int
+    initial_value: '0'
+
+lvgl:
+  pages:
+    - id: set_t1
+      bg_color: 0x000000
+      on_load:
+        - script.execute: refresh_labels
+      widgets:
+        - button:
+            x: 11
+            y: 10
+            width: 108
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: leave_discard
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "返回"
+                  x: 12
+              - label:
+                  align: LEFT_MID
+                  x: 12
+                  text: "\uF053"
+                  text_font: montserrat_20
+        - label:
+            x: 140
+            y: 14
+            width: 200
+            text: "計時器"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            x: 370
+            y: 10
+            width: 99
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute:
+                  id: ask_save
+                  ret: 0
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "儲存"
+        - obj:
+            x: 0
+            y: 65
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x8E8E93
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - obj:
+            x: 11
+            y: 78
+            width: 400
+            height: 75
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 98
+            text: "換氣"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: sm0
+            x: 161
+            y: 90
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 0
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 0
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f0
+            x: 205
+            y: 98
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp0
+            x: 285
+            y: 90
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 0
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 0
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            x: 335
+            y: 100
+            text: "分鐘"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            x: 11
+            y: 161
+            width: 400
+            height: 75
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 181
+            text: "換氣強"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: sm1
+            x: 161
+            y: 173
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 1
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 1
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f1
+            x: 205
+            y: 181
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp1
+            x: 285
+            y: 173
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 1
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 1
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            x: 335
+            y: 183
+            text: "分鐘"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            x: 11
+            y: 244
+            width: 400
+            height: 75
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 264
+            text: "涼風"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: sm2
+            x: 161
+            y: 256
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 2
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 2
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f2
+            x: 205
+            y: 264
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp2
+            x: 285
+            y: 256
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 2
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 2
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            x: 335
+            y: 266
+            text: "分鐘"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            x: 11
+            y: 327
+            width: 400
+            height: 75
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 347
+            text: "乾燥"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: sm3
+            x: 161
+            y: 339
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 3
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 3
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f3
+            x: 205
+            y: 347
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp3
+            x: 285
+            y: 339
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 3
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 3
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            x: 335
+            y: 349
+            text: "分鐘"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            x: 422
+            y: 77
+            width: 47
+            height: 42
+            radius: 10
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0x6C6C70
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x2C2C2E
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF077"
+        - obj:
+            x: 437
+            y: 127
+            width: 18
+            height: 234
+            radius: 9
+            bg_color: 0x2C2C2E
+            bg_opa: COVER
+            border_color: 0x48484A
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - obj:
+            x: 439
+            y: 129
+            width: 14
+            height: 70
+            radius: 7
+            bg_color: 0xFFFFFF
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - button:
+            x: 422
+            y: 368
+            width: 47
+            height: 42
+            radius: 10
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x2C2C2E
+            on_short_click:
+              - lvgl.page.show: set_t2
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF078"
+        - obj:
+            x: 0
+            y: 420
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x48484A
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - button:
+            x: 15
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0xFFFFFF
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_t1
+            widgets:
+              - image:
+                  src: img_tab_clock
+                  align: LEFT_MID
+                  x: 14
+                  clickable: false
+                  image_recolor: 0x000000
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 50
+                  width: 78
+                  text: "計時器"
+                  text_font: font_c25
+                  text_color: 0x000000
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 170
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_scr
+            widgets:
+              - image:
+                  src: img_tab_monitor
+                  align: LEFT_MID
+                  x: 25
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 65
+                  width: 52
+                  text: "螢幕"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 325
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_info
+            widgets:
+              - image:
+                  src: img_tab_info
+                  align: LEFT_MID
+                  x: 27
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 63
+                  width: 52
+                  text: "資訊"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+    - id: set_t2
+      bg_color: 0x000000
+      on_load:
+        - script.execute: refresh_labels
+      widgets:
+        - button:
+            x: 11
+            y: 10
+            width: 108
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: leave_discard
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "返回"
+                  x: 12
+              - label:
+                  align: LEFT_MID
+                  x: 12
+                  text: "\uF053"
+                  text_font: montserrat_20
+        - label:
+            x: 140
+            y: 14
+            width: 200
+            text: "計時器"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            x: 370
+            y: 10
+            width: 99
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute:
+                  id: ask_save
+                  ret: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "儲存"
+        - obj:
+            x: 0
+            y: 65
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x8E8E93
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - obj:
+            x: 11
+            y: 74
+            width: 400
+            height: 164
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 108
+            text: "暖房"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: tg_heat
+            x: 25
+            y: 158
+            width: 76
+            height: 38
+            radius: 19
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            on_short_click:
+              - script.execute:
+                  id: toggle_field
+                  idx: 0
+            widgets:
+              - label:
+                  id: tgl_heat
+                  align: CENTER
+                  text: "智能"
+        - label:
+            x: 107
+            y: 98
+            width: 72
+            text: "沐浴前"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            text_align: RIGHT
+            clickable: false
+        - button:
+            id: sm100
+            x: 187
+            y: 88
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 100
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 100
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f100
+            x: 231
+            y: 96
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp100
+            x: 311
+            y: 88
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 100
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 100
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            x: 357
+            y: 98
+            text: "分鐘"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            x: 107
+            y: 155
+            width: 292
+            height: 2
+            radius: 1
+            bg_color: 0x3A3A3C
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 107
+            y: 184
+            width: 72
+            text: "沐浴中"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            text_align: RIGHT
+            clickable: false
+        - button:
+            id: sm101
+            x: 187
+            y: 174
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 101
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 101
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f101
+            x: 231
+            y: 182
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp101
+            x: 311
+            y: 174
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 101
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 101
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            x: 357
+            y: 184
+            text: "分鐘"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            x: 11
+            y: 248
+            width: 400
+            height: 164
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 282
+            text: "24HR"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: tg_h24
+            x: 25
+            y: 332
+            width: 76
+            height: 38
+            radius: 19
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            on_short_click:
+              - script.execute:
+                  id: toggle_field
+                  idx: 1
+            widgets:
+              - label:
+                  id: tgl_h24
+                  align: CENTER
+                  text: "智能"
+        - label:
+            id: nm8
+            x: 107
+            y: 272
+            width: 72
+            text: "每"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            text_align: RIGHT
+            clickable: false
+        - button:
+            id: sm8
+            x: 187
+            y: 262
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 8
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 8
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f8
+            x: 231
+            y: 270
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp8
+            x: 311
+            y: 262
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 8
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 8
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            id: un8
+            x: 357
+            y: 272
+            text: "小時"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            x: 107
+            y: 329
+            width: 292
+            height: 2
+            radius: 1
+            bg_color: 0x3A3A3C
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: nm9
+            x: 107
+            y: 358
+            width: 72
+            text: "運行"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            text_align: RIGHT
+            clickable: false
+        - button:
+            id: sm9
+            x: 187
+            y: 348
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 9
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 9
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f9
+            x: 231
+            y: 356
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp9
+            x: 311
+            y: 348
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 9
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 9
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            id: un9
+            x: 357
+            y: 358
+            text: "分鐘"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            x: 422
+            y: 77
+            width: 47
+            height: 42
+            radius: 10
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x2C2C2E
+            on_short_click:
+              - lvgl.page.show: set_t1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF077"
+        - obj:
+            x: 437
+            y: 127
+            width: 18
+            height: 234
+            radius: 9
+            bg_color: 0x2C2C2E
+            bg_opa: COVER
+            border_color: 0x48484A
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - obj:
+            x: 439
+            y: 209
+            width: 14
+            height: 70
+            radius: 7
+            bg_color: 0xFFFFFF
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - button:
+            x: 422
+            y: 368
+            width: 47
+            height: 42
+            radius: 10
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x2C2C2E
+            on_short_click:
+              - lvgl.page.show: set_t3
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF078"
+        - obj:
+            x: 0
+            y: 420
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x48484A
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - button:
+            x: 15
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0xFFFFFF
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_t1
+            widgets:
+              - image:
+                  src: img_tab_clock
+                  align: LEFT_MID
+                  x: 14
+                  clickable: false
+                  image_recolor: 0x000000
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 50
+                  width: 78
+                  text: "計時器"
+                  text_font: font_c25
+                  text_color: 0x000000
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 170
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_scr
+            widgets:
+              - image:
+                  src: img_tab_monitor
+                  align: LEFT_MID
+                  x: 25
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 65
+                  width: 52
+                  text: "螢幕"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 325
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_info
+            widgets:
+              - image:
+                  src: img_tab_info
+                  align: LEFT_MID
+                  x: 27
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 63
+                  width: 52
+                  text: "資訊"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+    - id: set_t3
+      bg_color: 0x000000
+      on_load:
+        - script.execute: refresh_labels
+      widgets:
+        - button:
+            x: 11
+            y: 10
+            width: 108
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: leave_discard
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "返回"
+                  x: 12
+              - label:
+                  align: LEFT_MID
+                  x: 12
+                  text: "\uF053"
+                  text_font: montserrat_20
+        - label:
+            x: 140
+            y: 14
+            width: 200
+            text: "計時器"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            x: 370
+            y: 10
+            width: 99
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute:
+                  id: ask_save
+                  ret: 2
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "儲存"
+        - obj:
+            x: 0
+            y: 65
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x8E8E93
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - obj:
+            x: 11
+            y: 74
+            width: 400
+            height: 206
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 86
+            text: "濾網設定"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            x: 275
+            y: 82
+            width: 124
+            height: 40
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute:
+                  id: ask
+                  action: 1
+                  ret: 2
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "濾網重置"
+        - obj:
+            x: 25
+            y: 132
+            width: 372
+            height: 2
+            radius: 1
+            bg_color: 0x3A3A3C
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 146
+            text: "累計運轉時間"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - label:
+            id: lbl_filter
+            x: 237
+            y: 146
+            width: 160
+            text: "0 小時"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            text_align: RIGHT
+            clickable: false
+        - obj:
+            x: 25
+            y: 186
+            width: 372
+            height: 2
+            radius: 1
+            bg_color: 0x3A3A3C
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 208
+            text: "計時設定"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: sm10
+            x: 161
+            y: 202
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 10
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 10
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f10
+            x: 205
+            y: 210
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp10
+            x: 285
+            y: 202
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 10
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 10
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            x: 335
+            y: 214
+            text: "小時"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            x: 120
+            y: 294
+            width: 160
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute:
+                  id: ask
+                  action: 2
+                  ret: 2
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "還原預設"
+        - button:
+            x: 422
+            y: 77
+            width: 47
+            height: 42
+            radius: 10
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x2C2C2E
+            on_short_click:
+              - lvgl.page.show: set_t2
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF077"
+        - obj:
+            x: 437
+            y: 127
+            width: 18
+            height: 234
+            radius: 9
+            bg_color: 0x2C2C2E
+            bg_opa: COVER
+            border_color: 0x48484A
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - obj:
+            x: 439
+            y: 289
+            width: 14
+            height: 70
+            radius: 7
+            bg_color: 0xFFFFFF
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - button:
+            x: 422
+            y: 368
+            width: 47
+            height: 42
+            radius: 10
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0x6C6C70
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x2C2C2E
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF078"
+        - obj:
+            x: 0
+            y: 420
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x48484A
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - button:
+            x: 15
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0xFFFFFF
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_t1
+            widgets:
+              - image:
+                  src: img_tab_clock
+                  align: LEFT_MID
+                  x: 14
+                  clickable: false
+                  image_recolor: 0x000000
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 50
+                  width: 78
+                  text: "計時器"
+                  text_font: font_c25
+                  text_color: 0x000000
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 170
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_scr
+            widgets:
+              - image:
+                  src: img_tab_monitor
+                  align: LEFT_MID
+                  x: 25
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 65
+                  width: 52
+                  text: "螢幕"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 325
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_info
+            widgets:
+              - image:
+                  src: img_tab_info
+                  align: LEFT_MID
+                  x: 27
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 63
+                  width: 52
+                  text: "資訊"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+    - id: set_scr
+      bg_color: 0x000000
+      on_load:
+        - script.execute: refresh_labels
+      widgets:
+        - button:
+            x: 11
+            y: 10
+            width: 108
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: leave_discard
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "返回"
+                  x: 12
+              - label:
+                  align: LEFT_MID
+                  x: 12
+                  text: "\uF053"
+                  text_font: montserrat_20
+        - label:
+            x: 140
+            y: 14
+            width: 200
+            text: "螢幕"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            x: 370
+            y: 10
+            width: 99
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute:
+                  id: ask_save
+                  ret: 3
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "儲存"
+        - obj:
+            x: 0
+            y: 65
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x8E8E93
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - obj:
+            x: 11
+            y: 74
+            width: 458
+            height: 75
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 94
+            text: "亮度"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - slider:
+            id: sl_bright
+            x: 161
+            y: 102
+            width: 200
+            height: 18
+            min_value: 10
+            max_value: 100
+            value: 60
+            bg_color: 0x2C2C2E
+            indicator:
+              bg_color: 0x0A84FF
+            knob:
+              bg_color: 0xFFFFFF
+              pad_all: 6
+            on_value:
+              - lambda: |-
+                  hc_set(F_BRIGHT, (int)x);
+                  hc_screen_sanitize_p(&g_wsc);
+                  char b[8];
+                  snprintf(b, sizeof b, "%d%%", (int)g_wsc.brightness);
+                  lv_label_set_text(id(lbl_f13), b);
+              - light.turn_on:
+                  id: display_backlight
+                  brightness: !lambda 'return g_wsc.brightness / 100.0f;'
+                  transition_length: 0s
+        - label:
+            id: lbl_f13
+            x: 379
+            y: 94
+            width: 80
+            text: "60%"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: RIGHT
+            clickable: false
+        - obj:
+            x: 11
+            y: 158
+            width: 458
+            height: 122
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 170
+            text: "休眠設定"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: tg_sleep
+            x: 383
+            y: 168
+            width: 74
+            height: 40
+            radius: 20
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_28
+            on_short_click:
+              - script.execute:
+                  id: toggle_field
+                  idx: 3
+            widgets:
+              - label:
+                  id: tgl_sleep
+                  align: CENTER
+                  text: "OFF"
+        - obj:
+            x: 25
+            y: 216
+            width: 430
+            height: 2
+            radius: 1
+            bg_color: 0x3A3A3C
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: nm12
+            x: 51
+            y: 234
+            text: "閒置"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: sm12
+            x: 111
+            y: 224
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 12
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 12
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f12
+            x: 155
+            y: 232
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp12
+            x: 235
+            y: 224
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 12
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 12
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            id: un12
+            x: 283
+            y: 234
+            text: "秒 進入休眠"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            x: 11
+            y: 288
+            width: 458
+            height: 122
+            radius: 18
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            x: 25
+            y: 300
+            text: "待機"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: tg_stby
+            x: 383
+            y: 298
+            width: 74
+            height: 40
+            radius: 20
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_28
+            on_short_click:
+              - script.execute:
+                  id: toggle_field
+                  idx: 2
+            widgets:
+              - label:
+                  id: tgl_stby
+                  align: CENTER
+                  text: "OFF"
+        - obj:
+            x: 25
+            y: 346
+            width: 430
+            height: 2
+            radius: 1
+            bg_color: 0x3A3A3C
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: nm11
+            x: 51
+            y: 364
+            text: "閒置"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: sm11
+            x: 111
+            y: 354
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 11
+                  dir: -1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 11
+                  dir: -1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF053"
+        - label:
+            id: lbl_f11
+            x: 155
+            y: 362
+            width: 76
+            text: "0"
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - button:
+            id: sp11
+            x: 235
+            y: 354
+            width: 40
+            height: 48
+            radius: 10
+            bg_color: 0x2C2C2E
+            border_color: 0x48484A
+            border_width: 2
+            shadow_width: 0
+            text_color: 0xFFFFFF
+            text_font: montserrat_20
+            pressed:
+              bg_color: 0x48484A
+            on_short_click:
+              - script.execute:
+                  id: step_field
+                  idx: 11
+                  dir: 1
+            on_long_press_repeat:
+              - script.execute:
+                  id: step_field
+                  idx: 11
+                  dir: 1
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\uF054"
+        - label:
+            id: un11
+            x: 283
+            y: 364
+            text: "秒 進入待機"
+            text_font: font_c24
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            x: 0
+            y: 420
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x48484A
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - button:
+            x: 15
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_t1
+            widgets:
+              - image:
+                  src: img_tab_clock
+                  align: LEFT_MID
+                  x: 14
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 50
+                  width: 78
+                  text: "計時器"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 170
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0xFFFFFF
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_scr
+            widgets:
+              - image:
+                  src: img_tab_monitor
+                  align: LEFT_MID
+                  x: 25
+                  clickable: false
+                  image_recolor: 0x000000
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 65
+                  width: 52
+                  text: "螢幕"
+                  text_font: font_c25
+                  text_color: 0x000000
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 325
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_info
+            widgets:
+              - image:
+                  src: img_tab_info
+                  align: LEFT_MID
+                  x: 27
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 63
+                  width: 52
+                  text: "資訊"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+    - id: set_info
+      bg_color: 0x000000
+      on_load:
+        - script.execute: refresh_labels
+      widgets:
+        - button:
+            x: 11
+            y: 10
+            width: 108
+            height: 44
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: leave_discard
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "返回"
+                  x: 12
+              - label:
+                  align: LEFT_MID
+                  x: 12
+                  text: "\uF053"
+                  text_font: montserrat_20
+        - label:
+            x: 140
+            y: 14
+            width: 200
+            text: "資訊"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - obj:
+            x: 0
+            y: 65
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x8E8E93
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - obj:
+            x: 11
+            y: 74
+            width: 458
+            height: 52
+            radius: 16
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: lbl_info0
+            x: 25
+            y: 83
+            width: 430
+            text: ""
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+            long_mode: DOT
+        - obj:
+            x: 11
+            y: 134
+            width: 458
+            height: 52
+            radius: 16
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: lbl_info1
+            x: 25
+            y: 143
+            width: 430
+            text: ""
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+            long_mode: DOT
+        - obj:
+            x: 11
+            y: 194
+            width: 458
+            height: 52
+            radius: 16
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: lbl_info2
+            x: 25
+            y: 203
+            width: 430
+            text: ""
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+            long_mode: DOT
+        - obj:
+            x: 11
+            y: 254
+            width: 458
+            height: 52
+            radius: 16
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: lbl_info3
+            x: 25
+            y: 263
+            width: 430
+            text: ""
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+            long_mode: DOT
+        - obj:
+            x: 11
+            y: 314
+            width: 458
+            height: 52
+            radius: 16
+            bg_color: 0x1C1C1E
+            bg_opa: COVER
+            border_color: 0x3A3A3C
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: lbl_info4
+            x: 25
+            y: 323
+            width: 430
+            text: ""
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            clickable: false
+            long_mode: DOT
+        - button:
+            x: 150
+            y: 374
+            width: 180
+            height: 42
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute:
+                  id: ask
+                  action: 3
+                  ret: 4
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "重新啟動"
+        - obj:
+            x: 0
+            y: 420
+            width: 480
+            height: 2
+            radius: 0
+            bg_color: 0x48484A
+            bg_opa: COVER
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - button:
+            x: 15
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_t1
+            widgets:
+              - image:
+                  src: img_tab_clock
+                  align: LEFT_MID
+                  x: 14
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 50
+                  width: 78
+                  text: "計時器"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 170
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_scr
+            widgets:
+              - image:
+                  src: img_tab_monitor
+                  align: LEFT_MID
+                  x: 25
+                  clickable: false
+                  image_recolor: 0xFFFFFF
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 65
+                  width: 52
+                  text: "螢幕"
+                  text_font: font_c25
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
+                  clickable: false
+        - button:
+            x: 325
+            y: 428
+            width: 146
+            height: 46
+            radius: 23
+            bg_color: 0xFFFFFF
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: set_info
+            widgets:
+              - image:
+                  src: img_tab_info
+                  align: LEFT_MID
+                  x: 27
+                  clickable: false
+                  image_recolor: 0x000000
+                  image_recolor_opa: COVER
+              - label:
+                  align: LEFT_MID
+                  x: 63
+                  width: 52
+                  text: "資訊"
+                  text_font: font_c25
+                  text_color: 0x000000
+                  text_align: CENTER
+                  clickable: false
+    - id: confirm2
+      bg_color: 0x000000
+      widgets:
+        - obj:
+            x: 52
+            y: 145
+            width: 376
+            height: 190
+            radius: 14
+            bg_color: 0x111111
+            bg_opa: COVER
+            border_color: 0x8A8A8A
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: lbl_c2_title
+            x: 64
+            y: 165
+            width: 348
+            text: ""
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - label:
+            id: lbl_c2_sub
+            x: 64
+            y: 207
+            width: 348
+            text: ""
+            text_font: font_c24
+            text_color: 0xC8C8C8
+            text_align: CENTER
+            clickable: false
+        - button:
+            x: 98
+            y: 261
+            width: 132
+            height: 48
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: confirm_ok
+            widgets:
+              - label:
+                  id: lbl_c2_ok
+                  align: CENTER
+                  text: "確認"
+        - button:
+            x: 250
+            y: 261
+            width: 132
+            height: 48
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: goto_ret
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "取消"
+    - id: confirm3
+      bg_color: 0x000000
+      widgets:
+        - obj:
+            x: 52
+            y: 145
+            width: 376
+            height: 190
+            radius: 14
+            bg_color: 0x111111
+            bg_opa: COVER
+            border_color: 0x8A8A8A
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+        - label:
+            id: lbl_c3_title
+            x: 64
+            y: 165
+            width: 348
+            text: "是否要儲存變更"
+            text_font: font_c28
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - label:
+            id: lbl_c3_sub
+            x: 64
+            y: 207
+            width: 348
+            text: "設定尚未儲存"
+            text_font: font_c24
+            text_color: 0xC8C8C8
+            text_align: CENTER
+            clickable: false
+        - button:
+            x: 66
+            y: 261
+            width: 128
+            height: 48
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: save_and_home
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "儲存並返回"
+        - button:
+            x: 202
+            y: 261
+            width: 104
+            height: 48
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: leave_discard
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "不儲存"
+        - button:
+            x: 314
+            y: 261
+            width: 100
+            height: 48
+            radius: 12
+            bg_color: 0x000000
+            border_color: 0xFFFFFF
+            border_width: 2
+            shadow_width: 0
+            pad_all: 0
+            text_color: 0xFFFFFF
+            text_font: font_c24
+            pressed:
+              bg_color: 0xFFFFFF
+              text_color: 0x000000
+            on_short_click:
+              - script.execute: goto_ret
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "取消"
+
+interval:
+  - interval: 1s                     # 資訊頁開著時每秒更新 (IP / 運轉時間)
+    then:
+      - if:
+          condition:
+            lvgl.page.is_showing: set_info
+          then:
+            - script.execute: refresh_labels
+
+script:
+  - id: refresh_labels
+    then:
+      - lambda: |-
+          char b[48];
+          snprintf(b, sizeof b, "%d", hc_get(0)); lv_label_set_text(id(lbl_f0), b);
+          snprintf(b, sizeof b, "%d", hc_get(1)); lv_label_set_text(id(lbl_f1), b);
+          snprintf(b, sizeof b, "%d", hc_get(2)); lv_label_set_text(id(lbl_f2), b);
+          snprintf(b, sizeof b, "%d", hc_get(3)); lv_label_set_text(id(lbl_f3), b);
+          snprintf(b, sizeof b, "%d", hc_get(8)); lv_label_set_text(id(lbl_f8), b);
+          snprintf(b, sizeof b, "%d", hc_get(9)); lv_label_set_text(id(lbl_f9), b);
+          snprintf(b, sizeof b, "%d", hc_get(10)); lv_label_set_text(id(lbl_f10), b);
+          snprintf(b, sizeof b, "%d", hc_get(11)); lv_label_set_text(id(lbl_f11), b);
+          snprintf(b, sizeof b, "%d", hc_get(12)); lv_label_set_text(id(lbl_f12), b);
+          snprintf(b, sizeof b, "%d", hc_get(100)); lv_label_set_text(id(lbl_f100), b);
+          snprintf(b, sizeof b, "%d", hc_get(101)); lv_label_set_text(id(lbl_f101), b);
+          snprintf(b, sizeof b, "%d%%", hc_get(F_BRIGHT)); lv_label_set_text(id(lbl_f13), b);
+          lv_slider_set_value(id(sl_bright), hc_get(F_BRIGHT), LV_ANIM_OFF);
+          auto pill = [](lv_obj_t *btn, lv_obj_t *l, bool on, bool ab) {
+            lv_obj_set_style_bg_color(btn, lv_color_hex(on ? 0x30D158 : (ab ? 0x2C2C2E : 0x000000)), 0);
+            lv_obj_set_style_text_color(btn, lv_color_hex(on ? 0x000000 : 0xFFFFFF), 0);
+            if (ab) lv_label_set_text(l, on ? "ON" : "OFF"); };
+          pill(id(tg_heat), id(tgl_heat), hc_toggle_get(0), false);
+          pill(id(tg_h24), id(tgl_h24), hc_toggle_get(1), false);
+          pill(id(tg_stby), id(tgl_stby), hc_toggle_get(2), true);
+          pill(id(tg_sleep), id(tgl_sleep), hc_toggle_get(3), true);
+          auto enable = [](lv_obj_t *m, lv_obj_t *p, lv_obj_t *v, lv_obj_t *n, lv_obj_t *u, bool on) {
+            const lv_color_t col = lv_color_hex(on ? 0xFFFFFF : 0x6C6C70);
+            lv_obj_t *bs[2] = {m, p};
+            for (lv_obj_t *x : bs) { if (on) lv_obj_add_flag(x, LV_OBJ_FLAG_CLICKABLE); else lv_obj_clear_flag(x, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_style_text_color(x, col, 0); }
+            lv_obj_t *ls[3] = {v, n, u};
+            for (lv_obj_t *x : ls) lv_obj_set_style_text_color(x, col, 0); };
+          enable(id(sm8), id(sp8), id(lbl_f8), id(nm8), id(un8), g_whc.h24_smart);
+          enable(id(sm9), id(sp9), id(lbl_f9), id(nm9), id(un9), g_whc.h24_smart);
+          enable(id(sm11), id(sp11), id(lbl_f11), id(nm11), id(un11), g_wsc.standby_on);
+          enable(id(sm12), id(sp12), id(lbl_f12), id(nm12), id(un12), g_wsc.sleep_on);
+          snprintf(b, sizeof b, "%u 小時", (unsigned)(g_run_filter / 3600u)); lv_label_set_text(id(lbl_filter), b);
+          auto *w = wifi::global_wifi_component;
+          const bool wc = w->is_connected();
+          char ssid_buf[33] = "未連線";
+          if (wc) { w->wifi_ssid_to(ssid_buf); }
+          char ip_buf[40] = "--";
+          if (wc) { network::get_ip_addresses()[0].str_to(ip_buf); }
+          std::string l0 = std::string("連線網路：") + ssid_buf; std::string l1 = std::string("IP：") + ip_buf;
+          lv_label_set_text(id(lbl_info0), l0.c_str()); lv_label_set_text(id(lbl_info1), l1.c_str());
+          std::string l2 = "MAC：" + get_mac_address_pretty(); lv_label_set_text(id(lbl_info2), l2.c_str());
+          std::string l3 = "總運轉時間：" + hc_runtime_text(g_run_total); lv_label_set_text(id(lbl_info3), l3.c_str());
+          std::string l4 = "韌體版本：V${version}"; lv_label_set_text(id(lbl_info4), l4.c_str());
+  - id: step_field
+    parameters:
+      idx: int
+      dir: int
+    then:
+      - lambda: 'hc_step(idx, dir);'
+      - script.execute: refresh_labels
+  - id: toggle_field
+    parameters:
+      idx: int
+    then:
+      - lambda: 'hc_toggle(idx);'
+      - script.execute: refresh_labels
+  - id: restore_brightness           # 放棄未儲存的亮度預覽
+    then:
+      - light.turn_on:
+          id: display_backlight
+          brightness: !lambda 'return g_sc.brightness / 100.0f;'
+          transition_length: 0s
+  - id: leave_discard                # 返回 / 不儲存: 放棄工作副本, 回首頁
+    then:
+      - script.execute: restore_brightness
+      - lvgl.page.show: home
+  - id: save_and_home                # 儲存並返回: 工作副本寫回並存入 flash
+    then:
+      - lambda: |-
+          hc_work_commit();
+          hc_store_save(id(cfg_store).data());
+      - script.execute: restore_brightness
+      - lvgl.page.show: home
+  - id: goto_ret                     # 取消確認: 回到開啟確認前的頁面 (0..4 = 計時器 1~3 / 螢幕 / 資訊)
+    then:
+      - if:
+          condition:
+            lambda: 'return id(conf_ret) == 0;'
+          then:
+            - lvgl.page.show: set_t1
+      - if:
+          condition:
+            lambda: 'return id(conf_ret) == 1;'
+          then:
+            - lvgl.page.show: set_t2
+      - if:
+          condition:
+            lambda: 'return id(conf_ret) == 2;'
+          then:
+            - lvgl.page.show: set_t3
+      - if:
+          condition:
+            lambda: 'return id(conf_ret) == 3;'
+          then:
+            - lvgl.page.show: set_scr
+      - if:
+          condition:
+            lambda: 'return id(conf_ret) == 4;'
+          then:
+            - lvgl.page.show: set_info
+  - id: ask_save
+    parameters:
+      ret: int
+    then:
+      - lambda: 'id(conf_ret) = ret;'
+      - lvgl.page.show: confirm3
+  - id: ask
+    parameters:
+      action: int
+      ret: int
+    then:
+      - lambda: |-
+          id(conf_action) = action;
+          id(conf_ret) = ret;
+          lv_label_set_text(id(lbl_c2_title), action == 1 ? "是否要重置" : (action == 2 ? "是否要還原預設" : "是否要重新啟動"));
+          lv_label_set_text(id(lbl_c2_sub), action == 1 ? "濾網累計運轉時數" : (action == 2 ? "計時器設定將恢復預設值" : "重新啟動後生效"));
+          lv_label_set_text(id(lbl_c2_ok), action == 1 ? "重置" : (action == 2 ? "還原" : "確認"));
+      - lvgl.page.show: confirm2
+  - id: confirm_ok
+    then:
+      - lambda: |-
+          if (id(conf_action) == 1) {
+            g_run_filter = 0; id(run_store)[0] = g_run_total; id(run_store)[1] = 0;
+          } else if (id(conf_action) == 2) {
+            hc_work_defaults();
+          } else if (id(conf_action) == 3) {
+            App.safe_reboot();
+          }
+      - script.execute: goto_ret

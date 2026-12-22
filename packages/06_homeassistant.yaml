@@ -1,0 +1,137 @@
+# 06_homeassistant — Home Assistant 實體: 功能下拉選單、燈、REMOTE 遠端加熱、時間按鈕、狀態 / 運轉時間 / 濾網感測器
+# 實體名稱要帶英文前綴 (ESPHome 會把名稱轉成英文 ID, 純中文名稱會全部變成 "_" 而重複)。
+# 沐浴前 / 沐浴中 / 乾燥從 HA 選擇時, 需先打開「REMOTE 遠端加熱」。
+
+switch:
+  - platform: template
+    id: sw_allow_heat
+    name: "REMOTE 遠端加熱"
+    icon: mdi:shield-lock-open
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: template
+    id: sw_light
+    name: "Light 燈"
+    icon: mdi:lightbulb
+    optimistic: true
+    turn_on_action:
+      - lambda: 'hc_remote_light(true);'
+      - script.execute: refresh
+    turn_off_action:
+      - lambda: 'hc_remote_light(false);'
+      - script.execute: refresh
+
+button:
+  - platform: template
+    name: "Stop 停止"
+    icon: mdi:stop
+    on_press:
+      - lambda: 'hc_panel_stop();'
+      - script.execute: refresh
+  - platform: template
+    name: "Filter Reset 濾網重置"
+    icon: mdi:air-filter
+    entity_category: config
+    on_press:
+      - lambda: 'g_run_filter = 0; id(run_store)[0] = g_run_total; id(run_store)[1] = 0;'
+      - script.execute: refresh
+  - platform: template
+    name: "TIME + Plus 時間加(10分鐘)"
+    icon: mdi:timer-plus
+    on_press:
+      - lambda: 'hc_panel_adjust(+1);'
+      - script.execute: refresh
+  - platform: template
+    name: "TIME - Minus 時間減(10分鐘)"
+    icon: mdi:timer-minus
+    on_press:
+      - lambda: 'hc_panel_adjust(-1);'
+      - script.execute: refresh
+
+select:
+  - platform: template
+    id: sel_mode
+    name: "Mode 功能"
+    icon: mdi:fan
+    optimistic: true
+    options:
+      - "停止"
+      - "換氣"
+      - "換氣強"
+      - "沐浴前"
+      - "沐浴中"
+      - "乾燥"
+      - "涼風"
+      - "24HR"
+    initial_option: "停止"
+    set_action:
+      - lambda: 'hc_remote_select(x, id(sw_allow_heat).state);'
+      - script.execute: refresh
+
+text_sensor:
+  - platform: template
+    id: t_status
+    name: "Status 目前狀態"
+    icon: mdi:information-outline
+
+sensor:
+  - platform: template
+    id: s_remain_min
+    name: "Remaining 剩餘時間"
+    unit_of_measurement: "min"
+    device_class: duration
+    accuracy_decimals: 0
+    icon: mdi:timer-outline
+  - platform: template
+    id: s_filter_h
+    name: "Filter Hours 濾網累計"
+    unit_of_measurement: "h"
+    accuracy_decimals: 0
+    state_class: total_increasing
+    icon: mdi:air-filter
+  - platform: template
+    id: s_total_h
+    name: "Total Hours 總運轉"
+    unit_of_measurement: "h"
+    accuracy_decimals: 0
+    state_class: total_increasing
+    icon: mdi:clock-outline
+
+binary_sensor:
+  - platform: template
+    id: b_filter_due
+    name: "Filter Due 濾網到期"
+    icon: mdi:air-filter
+  - platform: template
+    id: b_running
+    name: "Running 運轉中"
+    device_class: running
+  - platform: template
+    id: b_cooling
+    name: "Cooling 冷卻中"
+    icon: mdi:snowflake-thermometer
+
+script:
+  - id: refresh_ha                   # 狀態有改變才回報給 Home Assistant
+    then:
+      - lambda: |-
+          const bool cooling = heater_logic_cooling(&g_hs);
+          const bool active = g_hs.mode != HEATER_MODE_NONE;
+          const bool fdue = hc_filter_due();
+          auto pub_sw = [](switch_::Switch *s, bool v) { if (s->state != v) s->publish_state(v); };
+          pub_sw(id(sw_light), g_hs.light);
+          const std::string sel = hc_select_text(&g_hs);
+          if (!id(sel_mode).has_state() || id(sel_mode).current_option() != sel) id(sel_mode).publish_state(sel);
+          const std::string st = hc_status_text(&g_hs);
+          if (!id(t_status).has_state() || id(t_status).state != st) id(t_status).publish_state(st);
+          const float remain_min = active ? (float)((g_hs.remain_s + 59) / 60) : 0.0f;
+          if (!id(s_remain_min).has_state() || id(s_remain_min).state != remain_min) id(s_remain_min).publish_state(remain_min);
+          const bool running = heater_logic_running(&g_hs);
+          if (!id(b_running).has_state() || id(b_running).state != running) id(b_running).publish_state(running);
+          if (!id(b_cooling).has_state() || id(b_cooling).state != cooling) id(b_cooling).publish_state(cooling);
+          if (!id(b_filter_due).has_state() || id(b_filter_due).state != fdue) id(b_filter_due).publish_state(fdue);
+          const float fh = (float)(g_run_filter / 3600u), th = (float)(g_run_total / 3600u);
+          if (!id(s_filter_h).has_state() || id(s_filter_h).state != fh) id(s_filter_h).publish_state(fh);
+          if (!id(s_total_h).has_state() || id(s_total_h).state != th) id(s_total_h).publish_state(th);

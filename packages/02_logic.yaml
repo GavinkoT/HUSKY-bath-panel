@@ -1,0 +1,66 @@
+# 02_logic — 核心邏輯: 狀態機 (logic/heater_logic_esphome.h)、設定與運轉時間儲存、每秒計時、畫面 / HA / 匯流排的更新總排程
+# 其他套件只負責「顯示」或「輸出」, 狀態都在這裡 (g_hs = 目前狀態, g_hc = 設定, g_sc = 螢幕設定)。
+
+esphome:
+  includes:
+    - logic/gh566_out.h
+    - logic/heater_logic_esphome.h
+  on_boot:
+    - priority: 800
+      then:
+        - lambda: 'hc_boot();'
+    - priority: -100                    # 全域變數 (設定 / 運轉時間) 還原之後
+      then:
+        - lambda: |-
+            hc_store_load(id(cfg_store).data());
+            g_run_total = id(run_store)[0];
+            g_run_filter = id(run_store)[1];
+    - priority: -110
+      then:
+        - light.turn_on:
+            id: display_backlight
+            brightness: !lambda 'return g_sc.brightness / 100.0f;'
+            transition_length: 0s
+        - lvgl.page.show: home
+        - script.execute: refresh
+
+globals:
+  - id: cfg_store                    # 設定值 (計時器 / 螢幕 / 智能 / 濾網), 重開機保留
+    type: std::array<int, 24>
+    restore_value: true
+  - id: run_store                    # [0] 總運轉秒數  [1] 濾網累計秒數
+    type: std::array<uint32_t, 2>
+    restore_value: true
+  - id: blink_on                     # 閃爍相位 (冷卻中 / 24HR 智能等待)
+    type: bool
+    initial_value: 'true'
+
+interval:
+  - interval: 1s                     # 計時: 倒數、24HR 排程、運轉時間累計
+    then:
+      - lambda: |-
+          heater_logic_tick(&g_hs, &g_hc, 1);
+          if (hc_runtime_tick(heater_logic_running(&g_hs))) {
+            id(run_store)[0] = g_run_total;
+            id(run_store)[1] = g_run_filter;
+          }
+      - script.execute: refresh
+  - interval: 500ms                  # 閃爍
+    then:
+      - lambda: 'id(blink_on) = !id(blink_on);'
+      - if:
+          condition:
+            lambda: 'return heater_logic_cooling(&g_hs) || hc_wait24(&g_hs);'
+          then:
+            - script.execute: refresh
+
+script:
+  - id: refresh                      # 更新總排程: 任何狀態改變 (按鍵 / HA / 計時) 都呼叫這裡
+    mode: restart
+    then:
+      - lambda: |-
+          if (!heater_logic_cooling(&g_hs) && !hc_wait24(&g_hs)) id(blink_on) = true;
+      - script.execute: refresh_bus          # 08_bus: 狀態 -> 主機畫面
+      - script.execute: refresh_ota_lock     # 07_network: 運轉中鎖定韌體更新
+      - script.execute: refresh_home_ui      # 03_ui_home: 首頁畫面
+      - script.execute: refresh_ha           # 06_homeassistant: HA 狀態

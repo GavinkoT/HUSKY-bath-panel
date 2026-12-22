@@ -1,0 +1,239 @@
+# 自動產生 (tools/gen_packages.py) — 請修改 tools/ui_builders.py 或 tools/gen_packages.py 後重新產生, 不要直接改這個檔。
+# 05_standby — 貓咪待機頁 (時間 / 日期 / 天氣)、待機與休眠判斷、天氣下載
+# 待機頁: 首頁閒置超過設定秒數就進入 (運轉中也會進入); 休眠: 沒有功能運轉且閒置超過設定秒數才會發生 (運轉中不休眠)。
+# 天氣 (Open-Meteo): 只在收到新資訊時才更新, 未收到時維持上一次的資料。座標在主檔 substitutions (weather_lat / weather_lon)。
+
+image:
+  - platform: file
+    file: assets/standby_bg.png
+    id: img_sb_bg
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_sb_drop.png
+    id: img_sb_drop
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_sb_thermo.png
+    id: img_sb_thermo
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_wx_sun.png
+    id: img_wx_sun
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_wx_partly.png
+    id: img_wx_partly
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_wx_rain.png
+    id: img_wx_rain
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_wx_wind.png
+    id: img_wx_wind
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_wx_thunder.png
+    id: img_wx_thunder
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_wx_night.png
+    id: img_wx_night
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_wx_cloud.png
+    id: img_wx_cloud
+    type: RGB565
+    transparency: alpha_channel
+
+lvgl:
+  pages:
+    - id: standby
+      widgets:
+        - image:
+            src: img_sb_bg
+            x: 0
+            y: 0
+            clickable: false
+        - label:
+            id: sb_time
+            x: 24
+            y: 8
+            text: "--:--"
+            text_font: montserrat_48
+            text_color: 0xFFFFFF
+            clickable: false
+        - image:
+            id: w_wx
+            src: img_wx_cloud
+            x: 344
+            y: 14
+            clickable: false
+            hidden: true
+            scale: 1.2
+        - label:
+            id: sb_wx_text
+            x: 298
+            y: 102
+            width: 172
+            text: "--"
+            text_font: font_c32
+            text_color: 0xFFFFFF
+            text_align: CENTER
+            clickable: false
+        - label:
+            id: sb_date
+            x: 28
+            y: 70
+            text: ""
+            text_font: font_c26
+            text_color: 0xD5DEEA
+            clickable: false
+        - image:
+            id: w_thermo
+            src: img_sb_thermo
+            x: 30
+            y: 120
+            clickable: false
+            image_recolor: 0xBFE3FF
+            image_recolor_opa: COVER
+        - label:
+            id: sb_temp
+            x: 58
+            y: 110
+            text: "--.-°C"
+            text_font: font_c32
+            text_color: 0xFFFFFF
+            clickable: false
+        - image:
+            id: w_drop
+            src: img_sb_drop
+            x: 186
+            y: 122
+            clickable: false
+            image_recolor: 0xBFE3FF
+            image_recolor_opa: COVER
+        - label:
+            id: sb_hum
+            x: 216
+            y: 110
+            text: "--%"
+            text_font: font_c32
+            text_color: 0xFFFFFF
+            clickable: false
+        - obj:
+            id: sb_note
+            x: 130
+            y: 436
+            width: 220
+            height: 36
+            radius: 18
+            bg_color: 0x000000
+            bg_opa: 50%
+            border_width: 0
+            pad_all: 0
+            clickable: false
+            scrollable: false
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "Wi-Fi 未連線"
+                  text_font: font_c24
+                  text_color: 0xD5DEEA
+        - button:
+            id: z_sb
+            x: 0
+            y: 0
+            width: 480
+            height: 480
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lvgl.page.show: home
+
+interval:
+  - interval: 1s
+    then:
+      # 休眠: 關背光並暫停 LVGL (觸碰喚醒, 見 01_hardware 的 touchscreen on_release)
+      - if:
+          condition:
+            lambda: 'return !id(sleeping) && hc_should_sleep(lv_disp_get_inactive_time(NULL));'
+          then:
+            - light.turn_off:
+                id: display_backlight
+                transition_length: 0s
+            - lvgl.pause:
+            - lambda: 'id(sleeping) = true;'
+      # 待機: 首頁閒置一段時間後顯示貓咪頁
+      - if:
+          condition:
+            and:
+              - lvgl.page.is_showing: home
+              - lambda: 'return !id(sleeping) && hc_should_standby(lv_disp_get_inactive_time(NULL));'
+          then:
+            - script.execute: refresh_standby
+            - lvgl.page.show: standby
+      - if:
+          condition:
+            lvgl.page.is_showing: standby
+          then:
+            - script.execute: refresh_standby
+  - interval: 30s                    # 天氣: 15 分鐘更新一次, 失敗 30 秒後重試
+    then:
+      - if:
+          condition:
+            and:
+              - wifi.connected:
+              - lambda: 'return hc_wx_due(millis());'
+          then:
+            - lambda: 'hc_wx_attempt(millis());'
+            - http_request.get:
+                url: "https://api.open-meteo.com/v1/forecast?latitude=${weather_lat}&longitude=${weather_lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto"
+                capture_response: true
+                on_response:
+                  then:
+                    - lambda: |-
+                        if (response->status_code != 200) { ESP_LOGW("weather", "http %d", response->status_code); return; }
+                        json::parse_json(body, [](JsonObject root) -> bool {
+                          JsonObject cur = root["current"];
+                          if (cur.isNull() || !cur["temperature_2m"].is<float>()) return false;
+                          hc_wx_set(cur["temperature_2m"].as<float>(), cur["relative_humidity_2m"].as<float>(), cur["weather_code"].as<int>(), millis());
+                          return true;
+                        });
+
+script:
+  - id: refresh_standby
+    then:
+      - lambda: |-
+          auto now = id(sntp_time).now();
+          const bool synced = now.is_valid();
+          lv_label_set_text(id(sb_time), hc_clock_text(synced, now.hour, now.minute).c_str());
+          lv_label_set_text(id(sb_date), hc_date_text(synced, now.year, now.month, now.day_of_month, (int)now.day_of_week - 1).c_str());
+          float t, h; int code;
+          char b[24];
+          if (hc_wx_get(millis(), &t, &h, &code)) {
+            snprintf(b, sizeof b, "%.1f°C", (double)t); lv_label_set_text(id(sb_temp), b);
+            snprintf(b, sizeof b, "%d%%", (int)(h + 0.5f)); lv_label_set_text(id(sb_hum), b);
+            lv_label_set_text(id(sb_wx_text), hc_weather_text(code));
+            const lv_image_dsc_t *icons[7] = { id(img_wx_sun)->get_lv_image_dsc(), id(img_wx_partly)->get_lv_image_dsc(), id(img_wx_rain)->get_lv_image_dsc(),
+                                   id(img_wx_wind)->get_lv_image_dsc(), id(img_wx_thunder)->get_lv_image_dsc(), id(img_wx_night)->get_lv_image_dsc(),
+                                   id(img_wx_cloud)->get_lv_image_dsc() };
+            lv_img_set_src(id(w_wx), icons[hc_weather_icon(code, now.hour)]);
+            lv_obj_clear_flag(id(w_wx), LV_OBJ_FLAG_HIDDEN);
+          } else {
+            lv_label_set_text(id(sb_temp), "--.-°C"); lv_label_set_text(id(sb_hum), "--%"); lv_label_set_text(id(sb_wx_text), "--");
+            lv_obj_add_flag(id(w_wx), LV_OBJ_FLAG_HIDDEN);
+          }
+          if (wifi::global_wifi_component->is_connected()) lv_obj_add_flag(id(sb_note), LV_OBJ_FLAG_HIDDEN);
+          else lv_obj_clear_flag(id(sb_note), LV_OBJ_FLAG_HIDDEN);

@@ -1,0 +1,520 @@
+# 自動產生 (tools/gen_packages.py) — 請修改 tools/ui_builders.py 或 tools/gen_packages.py 後重新產生, 不要直接改這個檔。
+# 03_ui_home — 首頁 (原版圖片畫面: 2x2 功能鍵、燈、停止、24HR、中央上下鍵、ION、Wi-Fi / 濾網圖示) 與 UI 共用資源 (字型、LVGL 基本設定)
+# 其他畫面 (設定 / 待機) 在 04_ui_settings.yaml、05_standby.yaml, 以 lvgl.pages 併入。
+
+image:
+  - platform: file
+    file: assets/panel_background.png
+    id: img_bg
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_vent_on.png
+    id: img_vent_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_vent2_on.png
+    id: img_vent2_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_heat_on.png
+    id: img_heat_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_heat_pre_on.png
+    id: img_heat_pre_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_heat_in_on.png
+    id: img_heat_in_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_cool_on.png
+    id: img_cool_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_dry_on.png
+    id: img_dry_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_light_on.png
+    id: img_light_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_stop_on.png
+    id: img_stop_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_ion_on.png
+    id: img_ion_on
+    type: RGB565
+    transparency: opaque
+  - platform: file
+    file: assets/img_up_on.png
+    id: img_up_on
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_down_on.png
+    id: img_down_on
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_wifi_mask.png
+    id: img_wifi_mask
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_filter_mask.png
+    id: img_filter_mask
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_txt_stop.png
+    id: img_txt_stop
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_txt_cool.png
+    id: img_txt_cool
+    type: RGB565
+    transparency: alpha_channel
+  - platform: file
+    file: assets/img_txt_standby.png
+    id: img_txt_standby
+    type: RGB565
+    transparency: alpha_channel
+
+# 字型: Noto Sans TC (建置時從 Google Fonts 下載, 需要網路)。字元清單由 tools/gen_packages.py 依畫面 / 輔助程式裡出現的字自動產生,
+# 新增中文字串後請重新執行 gen_packages.py, 否則新字會顯示成空白。
+font:
+  - file:
+      type: gfonts
+      family: Noto Sans TC
+      weight: 700
+    id: font_c22
+    size: 22
+    glyphs: " !#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~°、。一三不並中乾二五亮休值停儲入六冰冷凍分前動卻原取否啟器四回多大天存定將小尚幕年度強待後復恢房換效數新日是時晴智暖更月朗未本機止每毛氣沐浴消涼濾燥版生眠確秒等粒累網線總置能致螢行要計訊設認變資起路轉返連週進運還重鐘閒間陣陰雨雪雲雷雹霧韌預風體％，："
+  - file:
+      type: gfonts
+      family: Noto Sans TC
+      weight: 700
+    id: font_c24
+    size: 24
+    glyphs: " !#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~°、。一三不並中乾二五亮休值停儲入六冰冷凍分前動卻原取否啟器四回多大天存定將小尚幕年度強待後復恢房換效數新日是時晴智暖更月朗未本機止每毛氣沐浴消涼濾燥版生眠確秒等粒累網線總置能致螢行要計訊設認變資起路轉返連週進運還重鐘閒間陣陰雨雪雲雷雹霧韌預風體％，："
+  - file:
+      type: gfonts
+      family: Noto Sans TC
+      weight: 700
+    id: font_c25
+    size: 25
+    glyphs: " !#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~°、。一三不並中乾二五亮休值停儲入六冰冷凍分前動卻原取否啟器四回多大天存定將小尚幕年度強待後復恢房換效數新日是時晴智暖更月朗未本機止每毛氣沐浴消涼濾燥版生眠確秒等粒累網線總置能致螢行要計訊設認變資起路轉返連週進運還重鐘閒間陣陰雨雪雲雷雹霧韌預風體％，："
+  - file:
+      type: gfonts
+      family: Noto Sans TC
+      weight: 700
+    id: font_c26
+    size: 26
+    glyphs: " !#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~°、。一三不並中乾二五亮休值停儲入六冰冷凍分前動卻原取否啟器四回多大天存定將小尚幕年度強待後復恢房換效數新日是時晴智暖更月朗未本機止每毛氣沐浴消涼濾燥版生眠確秒等粒累網線總置能致螢行要計訊設認變資起路轉返連週進運還重鐘閒間陣陰雨雪雲雷雹霧韌預風體％，："
+  - file:
+      type: gfonts
+      family: Noto Sans TC
+      weight: 700
+    id: font_c28
+    size: 28
+    glyphs: " !#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~°、。一三不並中乾二五亮休值停儲入六冰冷凍分前動卻原取否啟器四回多大天存定將小尚幕年度強待後復恢房換效數新日是時晴智暖更月朗未本機止每毛氣沐浴消涼濾燥版生眠確秒等粒累網線總置能致螢行要計訊設認變資起路轉返連週進運還重鐘閒間陣陰雨雪雲雷雹霧韌預風體％，："
+  - file:
+      type: gfonts
+      family: Noto Sans TC
+      weight: 700
+    id: font_c32
+    size: 32
+    glyphs: " !#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~°、。一三不並中乾二五亮休值停儲入六冰冷凍分前動卻原取否啟器四回多大天存定將小尚幕年度強待後復恢房換效數新日是時晴智暖更月朗未本機止每毛氣沐浴消涼濾燥版生眠確秒等粒累網線總置能致螢行要計訊設認變資起路轉返連週進運還重鐘閒間陣陰雨雪雲雷雹霧韌預風體％，："
+
+lvgl:
+  buffer_size: 25%
+  bg_color: 0x000000
+  disp_bg_color: 0x000000
+  pages:
+    - id: home
+      widgets:
+        - image:
+            src: img_bg
+            x: 0
+            y: 0
+            clickable: false
+        - image:
+            id: w_vent_on
+            src: img_vent_on
+            x: 0
+            y: 50
+            clickable: false
+            hidden: true
+        - image:
+            id: w_vent2_on
+            src: img_vent2_on
+            x: 0
+            y: 50
+            clickable: false
+            hidden: true
+        - image:
+            id: w_heat_on
+            src: img_heat_on
+            x: 244
+            y: 50
+            clickable: false
+            hidden: true
+        - image:
+            id: w_heat_pre_on
+            src: img_heat_pre_on
+            x: 244
+            y: 50
+            clickable: false
+            hidden: true
+        - image:
+            id: w_heat_in_on
+            src: img_heat_in_on
+            x: 244
+            y: 50
+            clickable: false
+            hidden: true
+        - image:
+            id: w_cool_on
+            src: img_cool_on
+            x: 0
+            y: 229
+            clickable: false
+            hidden: true
+        - image:
+            id: w_dry_on
+            src: img_dry_on
+            x: 244
+            y: 229
+            clickable: false
+            hidden: true
+        - image:
+            id: w_light_on
+            src: img_light_on
+            x: 0
+            y: 381
+            clickable: false
+            hidden: true
+        - image:
+            id: w_stop_on
+            src: img_stop_on
+            x: 244
+            y: 388
+            clickable: false
+            hidden: true
+        - image:
+            id: w_ion_on
+            src: img_ion_on
+            x: 83
+            y: 0
+            clickable: false
+            hidden: true
+        - image:
+            id: w_wifi
+            src: img_wifi_mask
+            x: 394
+            y: 2
+            clickable: false
+            image_recolor: 0xEEF2F6
+            image_recolor_opa: COVER
+        - image:
+            id: w_filter
+            src: img_filter_mask
+            x: 342
+            y: 1
+            clickable: false
+            hidden: true
+            image_recolor: 0xFFB020
+            image_recolor_opa: COVER
+        - image:
+            id: w_txt_stop
+            src: img_txt_stop
+            x: 322
+            y: 404
+            clickable: false
+            image_recolor: 0xFF3429
+            image_recolor_opa: COVER
+        - image:
+            id: w_txt_cool
+            src: img_txt_cool
+            x: 299
+            y: 404
+            clickable: false
+            hidden: true
+            image_recolor: 0xFFFFFF
+            image_recolor_opa: COVER
+        - image:
+            id: w_txt_standby
+            src: img_txt_standby
+            x: 298
+            y: 405
+            clickable: false
+            hidden: true
+            image_recolor: 0xFF3429
+            image_recolor_opa: COVER
+        - image:
+            id: w_up
+            src: img_up_on
+            x: 156
+            y: 146
+            clickable: false
+            hidden: true
+        - image:
+            id: w_down
+            src: img_down_on
+            x: 156
+            y: 232
+            clickable: false
+            hidden: true
+        - obj:
+            id: w_24_fill
+            x: 4
+            y: 4
+            width: 74
+            height: 34
+            radius: 7
+            bg_color: 0x00C96B
+            bg_opa: COVER
+            border_color: 0x00FF83
+            border_width: 2
+            pad_all: 0
+            clickable: false
+            scrollable: false
+            hidden: true
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "24HR"
+                  text_font: montserrat_20
+                  text_color: 0xFFFFFF
+        - label:
+            id: lbl_time
+            x: 145
+            y: -4
+            width: 190
+            text: ""
+            text_align: CENTER
+            text_font: montserrat_40
+            text_letter_space: -2
+            text_color: 0xFFFFFF
+            clickable: false
+        - button:
+            id: z_24
+            x: 0
+            y: 0
+            width: 86
+            height: 49
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lambda: 'hc_panel_mode(HEATER_MODE_24HR);'
+              - script.execute: refresh
+        - button:
+            id: z_gear
+            x: 440
+            y: 0
+            width: 40
+            height: 49
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lambda: 'hc_work_begin();'
+              - lvgl.page.show: set_t1
+        - button:
+            id: z_vent
+            x: 0
+            y: 50
+            width: 236
+            height: 170
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lambda: 'hc_panel_mode(HEATER_MODE_VENT);'
+              - script.execute: refresh
+        - button:
+            id: z_heat
+            x: 244
+            y: 50
+            width: 236
+            height: 170
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lambda: 'hc_panel_mode(HEATER_MODE_HEAT);'
+              - script.execute: refresh
+        - button:
+            id: z_cool
+            x: 0
+            y: 229
+            width: 236
+            height: 152
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lambda: 'hc_panel_mode(HEATER_MODE_COOL);'
+              - script.execute: refresh
+        - button:
+            id: z_dry
+            x: 244
+            y: 229
+            width: 236
+            height: 152
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lambda: 'hc_panel_mode(HEATER_MODE_DRY);'
+              - script.execute: refresh
+        - button:
+            id: z_light
+            x: 0
+            y: 388
+            width: 236
+            height: 92
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lambda: 'hc_panel_light();'
+              - script.execute: refresh
+        - button:
+            id: z_stop
+            x: 244
+            y: 388
+            width: 236
+            height: 92
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_short_click:
+              - lambda: 'hc_panel_stop();'
+              - script.execute: refresh
+        - button:
+            id: z_dead
+            x: 142
+            y: 128
+            width: 196
+            height: 196
+            radius: 98
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+        - button:
+            id: z_up
+            x: 156
+            y: 146
+            width: 169
+            height: 80
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_press:
+              - if:
+                  condition:
+                    lambda: 'return !heater_logic_cooling(&g_hs);'
+                  then:
+                    - lvgl.widget.show: w_up
+            on_release:
+              - lvgl.widget.hide: w_up
+            on_short_click:
+              - lambda: 'hc_panel_adjust(+1);'
+              - script.execute: refresh
+        - button:
+            id: z_down
+            x: 156
+            y: 232
+            width: 169
+            height: 80
+            bg_opa: TRANSP
+            border_width: 0
+            shadow_width: 0
+            outline_width: 0
+            on_press:
+              - if:
+                  condition:
+                    lambda: 'return !heater_logic_cooling(&g_hs);'
+                  then:
+                    - lvgl.widget.show: w_down
+            on_release:
+              - lvgl.widget.hide: w_down
+            on_short_click:
+              - lambda: 'hc_panel_adjust(-1);'
+              - script.execute: refresh
+
+script:
+  - id: refresh_home_ui              # 首頁: 用圖片顯示 / 隱藏 (只在內容改變時更新)
+    then:
+      - lambda: |-
+          const bool wait24 = hc_wait24(&g_hs);
+          const bool cooling = heater_logic_cooling(&g_hs);
+          const bool vent_on = g_hs.mode == HEATER_MODE_VENT;
+          const bool heat_on = g_hs.mode == HEATER_MODE_HEAT;
+          const bool cool_on = g_hs.mode == HEATER_MODE_COOL;
+          const bool dry_on  = g_hs.mode == HEATER_MODE_DRY;
+          const bool h24_on  = g_hs.mode == HEATER_MODE_24HR;
+          const bool active  = g_hs.mode != HEATER_MODE_NONE;
+          const bool standby = !active && heater_logic_standby_label(&g_hs);
+          const bool vent2   = vent_on && g_hs.sub == HEATER_SUB_VENT_STRONG;
+          const bool heat_in = heat_on && g_hs.sub == HEATER_SUB_HEAT_IN;       // 智能: 先沐浴前, 之後自動換沐浴中
+          const bool heat_pre = heat_on && !heat_in;
+          const bool fdue = hc_filter_due();
+          const int wl = hc_wifi_level(wifi::global_wifi_component->is_connected(), wifi::global_wifi_component->wifi_rssi());
+          char snap[64];
+          snprintf(snap, sizeof snap, "%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d", vent_on && !vent2, vent2, heat_on && !heat_in && !heat_pre, heat_pre, heat_in,
+                   cool_on, dry_on, (int)g_hs.light, h24_on && !(wait24 && !id(blink_on)), active, cooling && id(blink_on), standby, heater_logic_ion_visible(&g_hs), fdue, wl);
+          static std::string last_snap;
+          if (snap != last_snap) {
+            last_snap = snap;
+            auto show = [](lv_obj_t *o, bool v) { if (v) lv_obj_clear_flag(o, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN); };
+            show(id(w_vent_on), vent_on && !vent2);
+            show(id(w_vent2_on), vent2);
+            show(id(w_heat_on), heat_on && !heat_in && !heat_pre);
+            show(id(w_heat_pre_on), heat_pre);
+            show(id(w_heat_in_on), heat_in);
+            show(id(w_cool_on), cool_on);
+            show(id(w_dry_on), dry_on);
+            show(id(w_light_on), g_hs.light);
+            show(id(w_24_fill), h24_on && !(wait24 && !id(blink_on)));      // 24HR 智能等待: 圖示與倒數一起閃爍
+            show(id(w_stop_on), active);
+            show(id(w_ion_on), heater_logic_ion_visible(&g_hs));
+            show(id(w_filter), fdue);
+            show(id(w_txt_stop), (active && !cooling) || (!active && !standby));
+            show(id(w_txt_cool), cooling && id(blink_on));
+            show(id(w_txt_standby), standby);
+            lv_obj_set_style_img_recolor(id(w_txt_stop), lv_color_hex(active ? 0xFFFFFF : 0xFF3429), 0);
+            lv_obj_set_style_img_recolor(id(w_wifi), lv_color_hex(hc_wifi_color(wl)), 0);
+          }
+          static std::string last_time;
+          const std::string tt = hc_time_text(&g_hs, id(blink_on));
+          if (tt != last_time) {
+            last_time = tt;
+            lv_label_set_text(id(lbl_time), tt.c_str());
+          }

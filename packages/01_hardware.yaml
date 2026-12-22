@@ -1,0 +1,110 @@
+# 01_hardware — 硬體: Guition ESP32-S3-4848S040 (晶片 / PSRAM / 螢幕 / 觸控 / 背光 / 儲存)
+# 螢幕、觸控、背光的腳位與時序取自 ESPHome 官方裝置頁:
+#   https://devices.esphome.io/devices/guition-esp32-s3-4848s040
+# 其他腳位: GPIO1 / GPIO2 / GPIO40 為匯流排 (見 08_bus.yaml)。
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      # RGB 螢幕 + PSRAM: 降低 Wi-Fi 活動造成的畫面位移 / 抖動
+      CONFIG_SPIRAM_FETCH_INSTRUCTIONS: "y"
+      CONFIG_SPIRAM_RODATA: "y"
+      CONFIG_LCD_RGB_RESTART_IN_VSYNC: "y"
+      # 主機名稱: 讓 DHCP 一開始就用專案名稱, 路由器 (UniFi) 才不會在 "espressif" 與專案名稱之間跳動
+      CONFIG_LWIP_LOCAL_HOSTNAME: "${name}"
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+
+preferences:
+  flash_write_interval: 5min
+
+globals:
+  - id: sleeping                     # 休眠中 (背光關閉、LVGL 暫停); 觸碰放開時喚醒
+    type: bool
+    initial_value: 'false'
+
+output:
+  - platform: ledc
+    id: backlight_output
+    pin: GPIO38
+    frequency: 150Hz
+    min_power: 0.01
+    zero_means_zero: true
+
+light:
+  - platform: monochromatic
+    name: "Backlight 螢幕背光"
+    internal: true                  # 不在 Home Assistant 顯示
+    id: display_backlight
+    output: backlight_output
+    restore_mode: ALWAYS_ON
+    default_transition_length: 1s
+
+spi:
+  - id: lcd_spi
+    clk_pin: GPIO48
+    mosi_pin: GPIO47
+
+i2c:
+  id: touchscreen_bus
+  sda: GPIO19
+  scl:
+    number: 45
+    ignore_strapping_warning: true
+
+display:
+  - platform: st7701s
+    id: tft_display
+    dimensions:
+      width: 480
+      height: 480
+    spi_mode: MODE3
+    data_rate: 2MHz
+    color_order: RGB
+    invert_colors: false
+    cs_pin: 39
+    de_pin: 18
+    hsync_pin: 16
+    vsync_pin: 17
+    pclk_pin: 21
+    pclk_frequency: 12MHz
+    pclk_inverted: false
+    hsync_pulse_width: 8
+    hsync_front_porch: 10
+    hsync_back_porch: 20
+    vsync_pulse_width: 8
+    vsync_front_porch: 10
+    vsync_back_porch: 10
+    update_interval: never
+    auto_clear_enabled: false
+    init_sequence:
+      - 1
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x10]
+      - [0xCD, 0x00]
+    data_pins:
+      red: [11, 12, 13, 14, 0]
+      green: [8, 20, 3, 46, 9, 10]
+      blue: [4, 5, 6, 7, 15]
+
+touchscreen:
+  - platform: gt911
+    id: tft_touch
+    display: tft_display
+    on_release:                     # 休眠中: 放開時才喚醒, 這一下觸碰不會誤按到按鍵
+      - if:
+          condition:
+            lambda: 'return id(sleeping);'
+          then:
+            - lvgl.resume:
+            - lambda: 'id(sleeping) = false; lv_disp_trig_activity(NULL);'
+            - light.turn_on:
+                id: display_backlight
+                brightness: !lambda 'return g_sc.brightness / 100.0f;'
+                transition_length: 0s

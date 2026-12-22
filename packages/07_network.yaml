@@ -1,0 +1,53 @@
+# 07_network — 網路: Wi-Fi / 熱點 / HA API / 韌體更新 (含「運轉中禁止更新」) / 時間 (SNTP) / 天氣用 HTTP
+# 面板單機使用: Wi-Fi 或 Home Assistant 斷線時不會自動重新開機 (reboot_timeout: 0s)。
+
+captive_portal:                      # 連不上 Wi-Fi 時, 用手機連熱點 ${ap_ssid} 設定
+
+wifi:
+  reboot_timeout: 0s
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: ${ap_ssid}
+
+api:
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+    password: !secret ota_password
+    on_begin:                        # 更新韌體時關背光, 避免畫面閃爍
+      - light.turn_off:
+          id: display_backlight
+          transition_length: 0s
+      - lambda: "id(display_backlight).loop();"
+
+http_request:                        # 待機畫面天氣 (Open-Meteo)
+  verify_ssl: false
+  timeout: 5s                        # 要小於 watchdog (預設 8 秒)
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: ${timezone}
+
+binary_sensor:
+  - platform: template
+    id: b_ota_lock
+    name: "OTA Lock 韌體更新鎖定"
+    icon: mdi:lock
+    entity_category: diagnostic
+
+script:
+  - id: refresh_ota_lock             # 運轉中 (含 24HR 等待、停止後散熱) 禁止韌體更新: 輪替 OTA 密碼, 更新端驗證失敗; 停止並回到待機後解鎖
+    then:
+      - lambda: |-
+          static int last = -1;
+          const bool blocked = hc_ota_blocked(gh566_out::is_busy());
+          if ((int) blocked != last) {
+            last = (int) blocked;
+            id(ota_esphome)->set_auth_password(blocked ? hc_ota_lock_password() : std::string("${ota_password_plain}"));
+            ESP_LOGW("ota", "%s", blocked ? "運轉中: 韌體更新已鎖定" : "已停止: 韌體更新已解鎖");
+          }
+          if (!id(b_ota_lock).has_state() || id(b_ota_lock).state != blocked) id(b_ota_lock).publish_state(blocked);
