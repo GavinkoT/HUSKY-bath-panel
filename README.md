@@ -7,6 +7,10 @@
 
 本專案為哈適奇暖風機 GH566 系列逆向開發。Guition ESP32-S3-4848S040 浴室暖風機面板 (ESPHome + LVGL)。ESP 當「面板」, 用 SPI 匯流排直接控制主機, 並整合 Home Assistant。
 
+| 主畫面 | 待機畫面 | 設定畫面 |
+|---|---|---|
+| ![主畫面](docs/images/panel-main.png) | ![待機畫面](docs/images/panel-standby.png) | ![設定畫面](docs/images/panel-settings.png) |
+
 ## 專案結構
 ```
 HUSKY-bath-panel/
