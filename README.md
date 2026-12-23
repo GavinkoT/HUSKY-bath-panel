@@ -100,46 +100,6 @@ GPIO1 / GPIO2 / GPIO40 是這塊板子的板載繼電器驅動腳, 不要在這�
 | 熱源停止 / 冷卻中 | `55 06` ×199 → 8 時脈 `06` ×2644 (約 27 秒) → 待機 |
 | 燈 (切換) | 最後一個位元組 `\| 0x40` 常駐 |
 
-## 藍牙代理 (讓訊號弱的電池型感測器連回 Home Assistant)
-`09_bluetooth_proxy.yaml` 把這塊面板變成標準 ESPHome 藍牙代理。電池型藍牙感測器 (溫濕度 / 門窗 / 人體, MiBeacon) 只是定時廣播, 面板在附近「聽」到後轉給 Home Assistant, 不需要連線, 也不需要動網關。預設是**被動模式** (只收廣播、掃描佔空比低), 對螢幕和 Wi-Fi 影響最小。
-
-**使用方式**
-1. 燒錄這個版本, HA 的 ESPHome 整合會多出藍牙代理功能 (設備頁可看到)。
-2. 感測器靠近面板時, HA 會在「設備與服務」自動發現 (Xiaomi BLE 整合), 加入時若要求 `bindkey` (加密感測器), 請用小米雲端金鑰取得工具取得。
-3. 感測器放在面板附近 (比離網關或 HA 更近的位置) 才有幫助。
-
-**要知道的事**
-- 這條路是「感測器 → 面板 → HA」, 資料**不會經過小米網關**, 所以米家 App 裡由網關觸發的場景, 看不到走這條路的資料; Home Assistant 的自動化可以用。
-- 只適用藍牙感測器。**Zigbee 設備不行** (ESP32-S3 沒有 Zigbee 無線電)。
-- 若感測器是綁在網關上的 BLE Mesh 設備, 要在 HA 解密需要 Mesh 的 NetKey / AppKey: 可搭配 [elvin-li/esphome-xiaomi-mesh](https://github.com/elvin-li/esphome-xiaomi-mesh) (HA 端 HACS 整合), 並把 `ble_scan_active`、`ble_proxy_active` 設 `true`、掃描參數調到 `1100ms`; 我無法確認你的網關能不能匯出金鑰。
-- 藍牙與 Wi-Fi 共用天線。若**螢幕抖動、Wi-Fi 不穩或編譯空間不足**, 先調小 `ble_scan_window`, 仍不行就在主檔把 `ble:` 那一行註解掉。
-- 匯流排送出的 SPI 畫面由硬體週邊送出, 不受藍牙影響; 兩個位元組之間約 7 µs 的間隔是軟體延遲, 開啟藍牙後請觀察主機是否正常動作。
-
-## 螢幕擷取 (瀏覽器看目前畫面)
-`10_screenshot.yaml` 在面板上另開一個小網頁伺服器 (ESP-IDF `esp_http_server`, 連接埠 8080, 不影響 ESPHome 原有網頁):
-- `http://husky-bath-panel.local:8080/` — 預覽頁 (按鈕重新擷取, 可勾選每 5 秒自動更新)
-- `http://husky-bath-panel.local:8080/screenshot.bmp` — 目前螢幕的 BMP 圖片 (480×480)
-- 需要登入: 使用者 `husky` (`screenshot_user`), 密碼 = `secrets.yaml` 的 `ota_password`。這是 HTTP 基本認證, 密碼在區網內以明文 (Base64) 傳送, 請只在可信任的區網使用, 不要對外開放這個連接埠。
-- 運作方式: 網頁處理程式送出「請擷取」, 主迴圈 (每 100 ms) 用 LVGL 的 `lv_snapshot_take()` 抓下目前畫面, 再以 BMP 分段回傳。截圖時主迴圈會短暫忙碌 (約數百毫秒), 匯流排輸出由硬體計時, 不受影響。
-- 擷取的是「目前顯示的頁面」; 想截設定頁就先在面板上切過去, 再按重新擷取。
-- **依賴 LVGL 的截圖功能 (`LV_USE_SNAPSHOT`)**: 套件用 `CONFIG_LV_USE_SNAPSHOT` 要求啟用。若 ESPHome 的 LVGL 沒有採用這個選項, 網頁會顯示「此版本的 LVGL 未啟用截圖功能」, 其他功能不受影響 (請回報給我, 我再換擷取方式)。擷取失敗 (記憶體不足) 時網頁會顯示「擷取失敗」。
-- 依賴 `07_network.yaml` 的 `captive_portal` (它會帶入網頁伺服器元件); 傳送約 450 KB 時 Wi-Fi 較忙, 之前遇過的螢幕抖動可能短暫出現。
-- 不需要時, 在主檔把 `screenshot:` 那一行註解掉。
-
-## 運轉中禁止韌體更新
-運轉中 (含 24HR 智能等待、停止後主機散熱中) 時, 韌體會把 OTA 密碼換成隨機密碼, 更新端驗證失敗被拒絕 (ESPHome 儀表板顯示驗證錯誤); 停止且主機回到待機後自動還原。HA 的 **OTA Lock** 顯示目前是否鎖定。USB 燒錄不受影響。
-
-## 設備名稱在路由器 (UniFi) 跳動
-原因是 ESP-IDF 預設主機名稱是 `espressif`, 連線初期 DHCP 會先送它, 之後才換成專案名稱。已在 `01_hardware.yaml` 把預設主機名稱設為專案名稱 (`CONFIG_LWIP_LOCAL_HOSTNAME: ${name}`), 讓 DHCP 一開始就是 `husky-bath-panel`。更新後若 UniFi 仍顯示舊名稱, 在 UniFi 重新整理 / 重新命名該用戶端。
-
-## 重新產生與測試
-```
-python3 tools/gen_packages.py                       # 產生 packages/03_ui_home / 04_ui_settings / 05_standby
-python3 tools/make_header.py > logic/heater_logic_esphome.h
-sh tests/run_tests.sh                               # 匯流排序列器 / DET、狀態機、標頭同步、YAML 套件檢查
-```
-新增中文字串後請重新執行 `gen_packages.py` (字型字元清單自動產生)。圖片從原專案匯出: `python3 tools/export_assets.py <原專案 main 資料夾> assets`。
-
 ## 授權與免責聲明
 
 本專案以 [MIT License](LICENSE) 授權。
