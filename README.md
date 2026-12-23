@@ -76,6 +76,12 @@ HUSKY-bath-panel/
 
 實體名稱帶英文前綴, 因為 ESPHome 會把名稱轉成英文 ID, 純中文名稱會全部變成 `_` 而重複。
 
+| 控制 | 感測器 |
+|---|---|
+| ![HA 控制](docs/images/ha-control.png) | ![HA 感測器](docs/images/ha-sensors.png) |
+| 設定與診斷資料 | Mode 功能選項 |
+| ![HA 設定與診斷資料](docs/images/ha-settings-diagnostics.png) | ![HA Mode 功能選項](docs/images/ha-mode-options.png) |
+
 ## 匯流排 (SPI, 每 10.24 ms 一個畫面, mode 0、MSB 先送、250 kHz)
 | 訊號 | 腳位 | 說明 |
 |---|---|---|
