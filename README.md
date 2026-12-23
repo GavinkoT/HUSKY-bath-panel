@@ -11,6 +11,16 @@
 |---|---|---|
 | ![主畫面](docs/images/panel-main.png) | ![待機畫面](docs/images/panel-standby.png) | ![設定畫面](docs/images/panel-settings.png) |
 
+## 硬體：降壓與面板感測
+
+HUSKY 原生控制面板由主機以 12V 供電驅動，且主機具備面板感測（DET），未偵測到面板時不會正常運作。本專案改用 ESP32-S3 面板取代原生面板，因此需自製一塊降壓板：將主機的 12V 降為 5V 供電給 ESP32-S3 面板，並模擬面板感測訊號，讓主機認定面板存在。
+
+PCB DIY 請參考 [12V to 5V 電源與 DET 驅動](docs/power-12v-to-5v.md)，內含接線說明與完整 BOM。
+
+| 接線圖 | BOM |
+|---|---|
+| ![12V to 5V 接線圖](docs/images/power-12v-to-5v-wiring.png) | ![12V to 5V BOM](docs/images/power-12v-to-5v-bom.png) |
+
 ## 專案結構
 ```
 HUSKY-bath-panel/
