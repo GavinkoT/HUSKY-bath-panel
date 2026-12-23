@@ -5,7 +5,7 @@
 >
 > 暖風機是 220V 電器。拆裝面板與接線前，請先關閉該迴路的斷路器。本專案為非官方改裝，與哈適其無關，風險請自行評估。
 
-Guition ESP32-S3-4848S040 浴室暖風機面板 (ESPHome + LVGL)。ESP 當「面板」, 用 SPI 匯流排直接控制主機, 並整合 Home Assistant。
+本專案為哈適奇暖風機 GH566 系列逆向開發。Guition ESP32-S3-4848S040 浴室暖風機面板 (ESPHome + LVGL)。ESP 當「面板」, 用 SPI 匯流排直接控制主機, 並整合 Home Assistant。
 
 ## 專案結構
 ```
